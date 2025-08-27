@@ -8,7 +8,7 @@ export async function Header() {
   const user = await getUserProfile()
   
   return (
-    <header className="bg-white border-b border-gray-200 px-6 py-4">
+    <header className="bg-slate-800/70 backdrop-blur border-b border-slate-700 shadow-lg px-6 py-4">
       <div className="flex items-center justify-between">
         {/* Search */}
         <div className="flex-1 max-w-md">
@@ -17,7 +17,7 @@ export async function Header() {
             <Input
               type="text"
               placeholder="Search rooms, reports..."
-              className="pl-10 bg-gray-50 border-0 focus:bg-white focus:ring-1 focus:ring-blue-500"
+              className="pl-10 bg-slate-900/60 border-0 text-white placeholder-gray-400 focus:bg-slate-900 focus:ring-1 focus:ring-indigo-500"
             />
           </div>
         </div>
@@ -25,8 +25,8 @@ export async function Header() {
         {/* Right side */}
         <div className="flex items-center space-x-4">
           {/* Notifications */}
-          <Button variant="ghost" size="sm" className="relative">
-            <Bell className="h-5 w-5" />
+          <Button variant="ghost" size="sm" className="relative text-white">
+            <Bell className="h-5 w-5 text-white" />
             <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full text-xs text-white flex items-center justify-center">
               3
             </span>

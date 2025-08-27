@@ -31,11 +31,12 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "langchain": "^0.3.31",
-    "lucide-react": "^0.540.0",
+    "lucide-react": "^0.542.0",
     "next": "15.4.7",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-hook-form": "^7.62.0",
+    "recharts": "^3.1.2",
     "tailwind-merge": "^3.3.1",
     "uuid": "^11.1.0",
     "zod": "^4.0.17"

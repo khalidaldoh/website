@@ -7,16 +7,14 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
-  // Ensure user is authenticated before rendering dashboard
   await requireAuth()
-  
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-[#18181b] via-[#312e81] to-[#18181b]">
       <div className="flex">
         <Sidebar />
         <div className="flex-1 flex flex-col min-h-screen">
           <Header />
-          <main className="flex-1 p-6">
+          <main className="flex-1 p-6 text-gray-200">
             {children}
           </main>
         </div>
