@@ -14,6 +14,8 @@ from dotenv import load_dotenv
 # Load environment variables
 load_dotenv()
 
+INCLUDED_TABLES = ["students", "bootcamps", "units", "assessments", "grades", "attendance"]
+
 # Import legacy RAG service for fallback
 from rag_service import RAGService as LegacyRAGService, get_rag_service as get_legacy_rag_service
 
