@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { createClientSupabaseClient } from '../../../lib/supabase-client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -89,35 +90,41 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="space-y-1">
+    <div className="min-h-screen flex items-center justify-center bg-[#0A0E27] p-2 sm:p-4">
+      <Card className="w-full max-w-md mx-auto bg-slate-800/70 backdrop-blur-sm border-slate-700/50 shadow-2xl">
+        <CardHeader className="space-y-1 px-4 sm:px-6">
           <div className="flex items-center justify-center mb-4">
-            <div className="w-12 h-12 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-xl">CS</span>
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl flex items-center justify-center p-3">
+              <Image
+                src="/classsight-logo.svg"
+                alt="ClassSight Logo"
+                width={48}
+                height={48}
+                className="w-full h-full object-contain"
+              />
             </div>
           </div>
-          <CardTitle className="text-2xl font-bold text-center">Create Account</CardTitle>
-          <CardDescription className="text-center">
+          <CardTitle className="text-xl sm:text-2xl font-bold text-center text-slate-100">Create Account</CardTitle>
+          <CardDescription className="text-center text-slate-400">
             Join ClassSight to start monitoring your classrooms
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSignUp} className="space-y-4">
             {error && (
-              <Alert variant="destructive">
+              <Alert variant="destructive" className="bg-red-500/20 border-red-500/30 text-red-400">
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
             
             {success && (
-              <Alert>
+              <Alert className="bg-emerald-500/20 border-emerald-500/30 text-emerald-400">
                 <AlertDescription>{success}</AlertDescription>
               </Alert>
             )}
             
             <div className="space-y-2">
-              <Label htmlFor="fullName">Full Name</Label>
+              <Label htmlFor="fullName" className="text-slate-300">Full Name</Label>
               <Input
                 id="fullName"
                 type="text"
@@ -126,11 +133,12 @@ export default function SignUpPage() {
                 onChange={(e) => handleInputChange('fullName', e.target.value)}
                 required
                 disabled={loading}
+                className="bg-slate-700/50 border-slate-600/50 text-slate-100 placeholder-slate-400 focus:border-indigo-500/50 focus:ring-indigo-500/30"
               />
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email" className="text-slate-300">Email</Label>
               <Input
                 id="email"
                 type="email"
@@ -139,28 +147,29 @@ export default function SignUpPage() {
                 onChange={(e) => handleInputChange('email', e.target.value)}
                 required
                 disabled={loading}
+                className="bg-slate-700/50 border-slate-600/50 text-slate-100 placeholder-slate-400 focus:border-indigo-500/50 focus:ring-indigo-500/30"
               />
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="role">Role</Label>
+              <Label htmlFor="role" className="text-slate-300">Role</Label>
               <Select
                 value={formData.role}
                 onValueChange={(value) => handleInputChange('role', value)}
                 disabled={loading}
               >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select your role" />
+                <SelectTrigger className="bg-slate-700/50 border-slate-600/50 text-slate-100 focus:border-indigo-500/50 focus:ring-indigo-500/30">
+                  <SelectValue placeholder="Select your role" className="text-slate-400" />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="teacher">Teacher</SelectItem>
-                  <SelectItem value="admin">Administrator</SelectItem>
+                <SelectContent className="bg-slate-800 border-slate-700 text-slate-100">
+                  <SelectItem value="teacher" className="hover:bg-slate-700 focus:bg-slate-700">Teacher</SelectItem>
+                  <SelectItem value="admin" className="hover:bg-slate-700 focus:bg-slate-700">Administrator</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password" className="text-slate-300">Password</Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -170,12 +179,13 @@ export default function SignUpPage() {
                   onChange={(e) => handleInputChange('password', e.target.value)}
                   required
                   disabled={loading}
+                  className="bg-slate-700/50 border-slate-600/50 text-slate-100 placeholder-slate-400 focus:border-indigo-500/50 focus:ring-indigo-500/30 pr-12"
                 />
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-slate-600/50 text-slate-400 hover:text-slate-100"
                   onClick={() => setShowPassword(!showPassword)}
                   disabled={loading}
                 >
@@ -189,7 +199,7 @@ export default function SignUpPage() {
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm Password</Label>
+              <Label htmlFor="confirmPassword" className="text-slate-300">Confirm Password</Label>
               <div className="relative">
                 <Input
                   id="confirmPassword"
@@ -199,12 +209,13 @@ export default function SignUpPage() {
                   onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
                   required
                   disabled={loading}
+                  className="bg-slate-700/50 border-slate-600/50 text-slate-100 placeholder-slate-400 focus:border-indigo-500/50 focus:ring-indigo-500/30 pr-12"
                 />
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-slate-600/50 text-slate-400 hover:text-slate-100"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   disabled={loading}
                 >
@@ -217,7 +228,11 @@ export default function SignUpPage() {
               </div>
             </div>
             
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button 
+              type="submit" 
+              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white border-0 font-medium" 
+              disabled={loading}
+            >
               {loading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -230,8 +245,8 @@ export default function SignUpPage() {
           </form>
           
           <div className="mt-6 text-center text-sm">
-            <span className="text-gray-600">Already have an account? </span>
-            <Link href="/auth/signin" className="text-blue-600 hover:underline font-medium">
+            <span className="text-slate-400">Already have an account? </span>
+            <Link href="/auth/signin" className="text-indigo-400 hover:text-indigo-300 hover:underline font-medium transition-colors">
               Sign in
             </Link>
           </div>

@@ -8,8 +8,8 @@ export async function Header() {
   const user = await getUserProfile()
   
   return (
-    <header className="bg-slate-800/70 backdrop-blur border-b border-slate-700 shadow-lg px-6 py-4">
-      <div className="flex items-center justify-between">
+    <header className="bg-[#1E293B] border-b border-[#334155] shadow-lg px-2 sm:px-4 md:px-6 py-3 md:py-4 w-full">
+      <div className="flex items-center justify-between gap-4">
         {/* Search */}
         <div className="flex-1 max-w-md">
           <div className="relative">
@@ -17,17 +17,17 @@ export async function Header() {
             <Input
               type="text"
               placeholder="Search rooms, reports..."
-              className="pl-10 bg-slate-900/60 border-0 text-white placeholder-gray-400 focus:bg-slate-900 focus:ring-1 focus:ring-indigo-500"
+              className="pl-10 bg-[#0A0E27] border-[#334155] text-white placeholder-gray-400 focus:bg-[#0A0E27] focus:ring-1 focus:ring-[#4338CA] text-sm rounded-2xl"
             />
           </div>
         </div>
 
         {/* Right side */}
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-2 md:space-x-4">
           {/* Notifications */}
-          <Button variant="ghost" size="sm" className="relative text-white">
-            <Bell className="h-5 w-5 text-white" />
-            <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full text-xs text-white flex items-center justify-center">
+          <Button variant="ghost" size="sm" className="relative text-white rounded-2xl hover:bg-[#334155]">
+            <Bell className="h-4 w-4 md:h-5 md:w-5 text-white" />
+            <span className="absolute -top-1 -right-1 h-3 w-3 md:h-4 md:w-4 bg-[#EF4444] rounded-full text-xs text-white flex items-center justify-center">
               3
             </span>
           </Button>

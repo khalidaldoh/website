@@ -1,3 +1,5 @@
+'use client'
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -11,7 +13,9 @@ import {
   Eye,
   Users,
   Clock,
-  MoreHorizontal
+  MoreHorizontal,
+  Filter,
+  Plus
 } from 'lucide-react'
 import {
   DropdownMenu,
@@ -19,263 +23,424 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-
-// Mock data for reports
-const mockReports = [
-  {
-    id: '1',
-    date: '2024-01-20',
-    title: 'Daily Classroom Analytics',
-    description: 'Comprehensive analysis of classroom performance and student engagement',
-    summary: {
-      totalSessions: 24,
-      averageOccupancy: 78,
-      averageAttention: 84,
-      peakOccupancy: 95
-    },
-    status: 'completed',
-    generatedAt: '2024-01-20T18:30:00Z',
-    rooms: [
-      { name: 'A-101', occupancy: 85, attention: 92, sessions: 6 },
-      { name: 'B-205', occupancy: 72, attention: 78, sessions: 5 },
-      { name: 'C-301', occupancy: 76, attention: 88, sessions: 7 }
-    ]
-  },
-  {
-    id: '2',
-    date: '2024-01-19',
-    title: 'Daily Classroom Analytics',
-    description: 'Comprehensive analysis of classroom performance and student engagement',
-    summary: {
-      totalSessions: 26,
-      averageOccupancy: 82,
-      averageAttention: 79,
-      peakOccupancy: 98
-    },
-    status: 'completed',
-    generatedAt: '2024-01-19T18:30:00Z',
-    rooms: [
-      { name: 'A-101', occupancy: 88, attention: 85, sessions: 6 },
-      { name: 'B-205', occupancy: 75, attention: 74, sessions: 6 },
-      { name: 'C-301', occupancy: 84, attention: 82, sessions: 8 }
-    ]
-  },
-  {
-    id: '3',
-    date: '2024-01-18',
-    title: 'Daily Classroom Analytics',
-    description: 'Comprehensive analysis of classroom performance and student engagement',
-    summary: {
-      totalSessions: 22,
-      averageOccupancy: 71,
-      averageAttention: 86,
-      peakOccupancy: 89
-    },
-    status: 'completed',
-    generatedAt: '2024-01-18T18:30:00Z',
-    rooms: [
-      { name: 'A-101', occupancy: 79, attention: 91, sessions: 5 },
-      { name: 'B-205', occupancy: 68, attention: 83, sessions: 5 },
-      { name: 'C-301', occupancy: 66, attention: 84, sessions: 6 }
-    ]
-  }
-]
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
+import { useState, useEffect } from 'react'
+import { reportsAPI, Report, Bootcamp } from '@/lib/reports-api'
 
 export default function ReportsPage() {
+  const [reports, setReports] = useState<Report[]>([])
+  const [bootcamps, setBootcamps] = useState<Bootcamp[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [selectedBootcamp, setSelectedBootcamp] = useState<string>('all')
+  const [isGenerateDialogOpen, setIsGenerateDialogOpen] = useState(false)
+  const [generating, setGenerating] = useState(false)
+  
+  // Generate report form state
+  const [reportDate, setReportDate] = useState(new Date().toISOString().split('T')[0])
+  const [isDateRange, setIsDateRange] = useState(false)
+  const [startDate, setStartDate] = useState('')
+  const [endDate, setEndDate] = useState('')
+  const [reportBootcamp, setReportBootcamp] = useState<string>('all')
+
+  useEffect(() => {
+    loadReports()
+    loadBootcamps()
+  }, [selectedBootcamp])
+
+  const loadReports = async () => {
+    try {
+      setLoading(true)
+      const params = selectedBootcamp !== 'all' ? { bootcamp_id: parseInt(selectedBootcamp) } : {}
+      const data = await reportsAPI.getReports(params)
+      setReports(data.reports)
+      setError(null)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load reports')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const loadBootcamps = async () => {
+    try {
+      const data = await reportsAPI.getBootcamps()
+      setBootcamps(data.bootcamps)
+    } catch (err) {
+      console.error('Failed to load bootcamps:', err)
+    }
+  }
+
+  const handleGenerateReport = async () => {
+    try {
+      setGenerating(true)
+      
+      const request = {
+        report_date: reportDate,
+        ...(isDateRange && startDate && endDate && {
+          date_range_start: startDate,
+          date_range_end: endDate,
+        }),
+        ...(reportBootcamp !== 'all' && {
+          bootcamp_id: parseInt(reportBootcamp)
+        })
+      }
+
+      await reportsAPI.generateReport(request)
+      setIsGenerateDialogOpen(false)
+      
+      // Reload reports to show the new one
+      await loadReports()
+      
+      // Reset form
+      setReportDate(new Date().toISOString().split('T')[0])
+      setIsDateRange(false)
+      setStartDate('')
+      setEndDate('')
+      setReportBootcamp('all')
+      
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to generate report')
+    } finally {
+      setGenerating(false)
+    }
+  }
+
+  const handleDownload = async (reportId: string, reportTitle: string) => {
+    try {
+      const blob = await reportsAPI.downloadReport(reportId)
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `${reportTitle.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to download report')
+    }
+  }
+
+  if (loading && reports.length === 0) {
+    return (
+      <div className="space-y-4 md:space-y-6 w-full">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-white">Loading reports...</div>
+        </div>
+      </div>
+    )
+  }
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6 w-full">
+      {/* Error Display */}
+      {error && (
+        <div className="bg-red-900/20 border border-red-500/50 rounded-2xl p-4 text-red-400">
+          {error}
+        </div>
+      )}
+
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Reports</h1>
-          <p className="text-gray-600 mt-2">
+          <h1 className="text-2xl sm:text-3xl font-bold text-white">Reports</h1>
+          <p className="text-gray-300 mt-1 sm:mt-2 text-sm sm:text-base">
             Daily reports and analytics for all your classrooms
           </p>
         </div>
-        <Button className="flex items-center">
-          <FileText className="mr-2 h-4 w-4" />
-          Generate New Report
-        </Button>
-      </div>
+        
+        <div className="flex items-center gap-3">
+          {/* Bootcamp Filter */}
+          <Select value={selectedBootcamp} onValueChange={setSelectedBootcamp}>
+            <SelectTrigger className="w-[200px] bg-[#1E293B] border-[#334155] text-white rounded-2xl">
+              <Filter className="mr-2 h-4 w-4" />
+              <SelectValue placeholder="Filter by bootcamp" />
+            </SelectTrigger>
+            <SelectContent className="bg-[#1E293B] border-[#334155] rounded-2xl">
+              <SelectItem value="all" className="text-gray-300 hover:bg-[#334155] rounded-xl">All Bootcamps</SelectItem>
+              {bootcamps.filter(bootcamp => bootcamp.bootcamp_id != null).map((bootcamp) => (
+                <SelectItem key={bootcamp.bootcamp_id || `bootcamp-${bootcamp.bootcamp_name}`} value={bootcamp.bootcamp_id.toString()} className="text-gray-300 hover:bg-[#334155] rounded-xl">
+                  {bootcamp.bootcamp_name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-      {/* Reports List */}
-      <div className="space-y-4">
-        {mockReports.map((report, index) => {
-          const prevReport = mockReports[index + 1]
-          const occupancyTrend = prevReport 
-            ? report.summary.averageOccupancy - prevReport.summary.averageOccupancy
-            : 0
-          const attentionTrend = prevReport 
-            ? report.summary.averageAttention - prevReport.summary.averageAttention
-            : 0
-
-          return (
-            <Card key={report.id} className="hover:shadow-md transition-shadow">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-4">
-                    <div className="w-12 h-12 bg-gradient-to-r from-blue-100 to-indigo-100 rounded-lg flex items-center justify-center">
-                      <FileText className="h-6 w-6 text-blue-600" />
-                    </div>
-                    <div>
-                      <CardTitle className="text-lg">{report.title}</CardTitle>
-                      <CardDescription className="flex items-center mt-1">
-                        <Calendar className="h-4 w-4 mr-2" />
-                        {new Date(report.date).toLocaleDateString('en-US', {
-                          weekday: 'long',
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric'
-                        })}
-                      </CardDescription>
-                    </div>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Badge variant="secondary" className="bg-green-100 text-green-800">
-                      {report.status}
-                    </Badge>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem>
-                          <Download className="mr-2 h-4 w-4" />
-                          Download PDF
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Eye className="mr-2 h-4 w-4" />
-                          View Details
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                {/* Summary Stats */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-gray-600">Total Sessions</p>
-                        <p className="text-2xl font-bold text-gray-900">{report.summary.totalSessions}</p>
-                      </div>
-                      <Clock className="h-8 w-8 text-gray-400" />
-                    </div>
-                  </div>
-
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-gray-600">Avg Occupancy</p>
-                        <div className="flex items-center">
-                          <p className="text-2xl font-bold text-gray-900">{report.summary.averageOccupancy}%</p>
-                          {occupancyTrend !== 0 && (
-                            <div className="ml-2 flex items-center">
-                              {occupancyTrend > 0 ? (
-                                <TrendingUp className="h-4 w-4 text-green-500" />
-                              ) : (
-                                <TrendingDown className="h-4 w-4 text-red-500" />
-                              )}
-                              <span className={`text-xs ml-1 ${
-                                occupancyTrend > 0 ? 'text-green-600' : 'text-red-600'
-                              }`}>
-                                {Math.abs(occupancyTrend)}%
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                      <Users className="h-8 w-8 text-gray-400" />
-                    </div>
-                  </div>
-
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-gray-600">Avg Attention</p>
-                        <div className="flex items-center">
-                          <p className="text-2xl font-bold text-gray-900">{report.summary.averageAttention}%</p>
-                          {attentionTrend !== 0 && (
-                            <div className="ml-2 flex items-center">
-                              {attentionTrend > 0 ? (
-                                <TrendingUp className="h-4 w-4 text-green-500" />
-                              ) : (
-                                <TrendingDown className="h-4 w-4 text-red-500" />
-                              )}
-                              <span className={`text-xs ml-1 ${
-                                attentionTrend > 0 ? 'text-green-600' : 'text-red-600'
-                              }`}>
-                                {Math.abs(attentionTrend)}%
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                      <Eye className="h-8 w-8 text-gray-400" />
-                    </div>
-                  </div>
-
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-gray-600">Peak Occupancy</p>
-                        <p className="text-2xl font-bold text-gray-900">{report.summary.peakOccupancy}%</p>
-                      </div>
-                      <TrendingUp className="h-8 w-8 text-gray-400" />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Room Breakdown */}
-                <div>
-                  <h4 className="text-sm font-medium text-gray-900 mb-3">Room Performance</h4>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {report.rooms.map((room) => (
-                      <div key={room.name} className="border rounded-lg p-3">
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="font-medium text-sm">{room.name}</span>
-                          <span className="text-xs text-gray-500">{room.sessions} sessions</span>
-                        </div>
-                        
-                        <div className="space-y-2">
-                          <div>
-                            <div className="flex justify-between text-xs mb-1">
-                              <span>Occupancy</span>
-                              <span>{room.occupancy}%</span>
-                            </div>
-                            <Progress value={room.occupancy} className="h-1" />
-                          </div>
-                          
-                          <div>
-                            <div className="flex justify-between text-xs mb-1">
-                              <span>Attention</span>
-                              <span>{room.attention}%</span>
-                            </div>
-                            <Progress value={room.attention} className="h-1" />
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mt-4 pt-4 border-t border-gray-200">
-                  <div className="flex items-center justify-between text-sm text-gray-500">
-                    <span>Generated on {new Date(report.generatedAt).toLocaleString()}</span>
-                    <Button variant="outline" size="sm" className="flex items-center">
-                      <Download className="mr-2 h-3 w-3" />
-                      Download
+          {/* Generate Report Button */}
+          <Dialog open={isGenerateDialogOpen} onOpenChange={setIsGenerateDialogOpen}>
+            <DialogTrigger asChild>
+              <Button className="flex items-center bg-[#4338CA] hover:bg-[#3730A3] rounded-2xl">
+                <Plus className="mr-2 h-4 w-4" />
+                Generate Report
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="bg-[#1E293B] border-[#334155] rounded-2xl text-white">
+              <DialogHeader>
+                <DialogTitle>Generate New Report</DialogTitle>
+                <DialogDescription className="text-gray-400">
+                  Create a new report for specific dates and bootcamps
+                </DialogDescription>
+              </DialogHeader>
+              
+              <div className="space-y-4 pt-4">
+                {/* Report Type */}
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-white">Report Type</Label>
+                  <div className="flex gap-4">
+                    <Button
+                      type="button"
+                      variant={!isDateRange ? "default" : "outline"}
+                      onClick={() => setIsDateRange(false)}
+                      className="rounded-2xl"
+                    >
+                      Daily Report
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={isDateRange ? "default" : "outline"}
+                      onClick={() => setIsDateRange(true)}
+                      className="rounded-2xl"
+                    >
+                      Date Range
                     </Button>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          )
-        })}
+
+                {/* Date Selection */}
+                {!isDateRange ? (
+                  <div className="space-y-2">
+                    <Label htmlFor="reportDate" className="text-sm font-medium text-white">
+                      Report Date
+                    </Label>
+                    <Input
+                      id="reportDate"
+                      type="date"
+                      value={reportDate}
+                      onChange={(e) => setReportDate(e.target.value)}
+                      className="bg-[#0A0E27] border-[#334155] text-white rounded-2xl"
+                    />
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="startDate" className="text-sm font-medium text-white">
+                        Start Date
+                      </Label>
+                      <Input
+                        id="startDate"
+                        type="date"
+                        value={startDate}
+                        onChange={(e) => setStartDate(e.target.value)}
+                        className="bg-[#0A0E27] border-[#334155] text-white rounded-2xl"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="endDate" className="text-sm font-medium text-white">
+                        End Date
+                      </Label>
+                      <Input
+                        id="endDate"
+                        type="date"
+                        value={endDate}
+                        onChange={(e) => setEndDate(e.target.value)}
+                        className="bg-[#0A0E27] border-[#334155] text-white rounded-2xl"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* Bootcamp Selection */}
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-white">Bootcamp (Optional)</Label>
+                  <Select value={reportBootcamp} onValueChange={setReportBootcamp}>
+                    <SelectTrigger className="bg-[#0A0E27] border-[#334155] text-white rounded-2xl">
+                      <SelectValue placeholder="Select bootcamp" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-[#1E293B] border-[#334155] rounded-2xl">
+                      <SelectItem value="all" className="text-gray-300 hover:bg-[#334155] rounded-xl">All Bootcamps</SelectItem>
+                      {bootcamps.filter(bootcamp => bootcamp.bootcamp_id != null).map((bootcamp) => (
+                        <SelectItem key={bootcamp.bootcamp_id || `bootcamp-${bootcamp.bootcamp_name}`} value={bootcamp.bootcamp_id.toString()} className="text-gray-300 hover:bg-[#334155] rounded-xl">
+                          {bootcamp.bootcamp_name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Generate Button */}
+                <div className="flex justify-end gap-3 pt-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setIsGenerateDialogOpen(false)}
+                    className="rounded-2xl"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={handleGenerateReport}
+                    disabled={generating || (!reportDate && (!startDate || !endDate))}
+                    className="bg-[#4338CA] hover:bg-[#3730A3] rounded-2xl"
+                  >
+                    {generating ? 'Generating...' : 'Generate Report'}
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
+
+      {/* Reports List */}
+      <div className="space-y-4 w-full">
+        {reports.length === 0 ? (
+          <Card className="bg-[#1E293B]/80 backdrop-blur-sm border border-[#334155]/50 rounded-2xl shadow-lg shadow-[#0A0E27]/20">
+            <CardContent className="p-8 text-center">
+              <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-white mb-2">No Reports Yet</h3>
+              <p className="text-gray-400 mb-4">Generate your first report to see analytics and insights.</p>
+              <Button
+                onClick={() => setIsGenerateDialogOpen(true)}
+                className="bg-[#4338CA] hover:bg-[#3730A3] rounded-2xl"
+              >
+                <Plus className="mr-2 h-4 w-4" />
+                Generate First Report
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          reports.filter(report => report.id != null).map((report) => {
+            return (
+              <Card key={report.id || `report-${Date.now()}-${Math.random()}`} className="hover:shadow-md transition-shadow bg-[#1E293B]/80 backdrop-blur-sm border border-[#334155]/50 w-full rounded-2xl shadow-lg shadow-[#0A0E27]/20">
+                <CardHeader className="p-4 md:p-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center space-x-3 sm:space-x-4">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 bg-[#4338CA]/20 rounded-2xl flex items-center justify-center flex-shrink-0">
+                        <FileText className="h-5 w-5 sm:h-6 sm:w-6 text-[#4338CA]" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <CardTitle className="text-base sm:text-lg text-white truncate">{report.title}</CardTitle>
+                        <CardDescription className="flex items-center mt-1 text-gray-400 text-sm">
+                          <Calendar className="h-3 w-3 sm:h-4 sm:w-4 mr-2 flex-shrink-0" />
+                          <span className="truncate">
+                            {new Date(report.report_date).toLocaleDateString('en-US', {
+                              weekday: 'long',
+                              year: 'numeric',
+                              month: 'long',
+                              day: 'numeric'
+                            })}
+                          </span>
+                        </CardDescription>
+                        {report.bootcamp_name && (
+                          <Badge variant="secondary" className="mt-1 bg-blue-900/30 text-blue-400 border-blue-500/30 text-xs rounded-xl">
+                            {report.bootcamp_name}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-2 self-start sm:self-center">
+                      <Badge variant="secondary" className="bg-green-900/30 text-green-400 border-green-500/30 text-xs rounded-xl">
+                        {report.status}
+                      </Badge>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white rounded-xl">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="bg-[#1E293B] border-[#334155] rounded-2xl">
+                          <DropdownMenuItem 
+                            className="text-gray-300 hover:text-white hover:bg-[#334155] rounded-xl"
+                            onClick={() => handleDownload(report.id, report.title)}
+                          >
+                            <Download className="mr-2 h-4 w-4" />
+                            Download PDF
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-4 md:p-6">
+                  {/* Summary Stats */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-4 md:mb-6">
+                    <div className="bg-[#0A0E27]/60 backdrop-blur-sm border border-[#334155]/40 rounded-2xl p-3 md:p-4 shadow-md shadow-[#0A0E27]/30">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-xs md:text-sm font-medium text-gray-400">Total Sessions</p>
+                          <p className="text-lg md:text-2xl font-bold text-white">{report.summary.totalSessions}</p>
+                        </div>
+                        <Clock className="h-6 w-6 md:h-8 md:w-8 text-gray-500" />
+                      </div>
+                    </div>
+
+                    <div className="bg-[#0A0E27]/60 backdrop-blur-sm border border-[#334155]/40 rounded-2xl p-3 md:p-4 shadow-md shadow-[#0A0E27]/30">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-xs md:text-sm font-medium text-gray-400">Avg Attendance</p>
+                          <p className="text-lg md:text-2xl font-bold text-white">{report.summary.averageAttendance}%</p>
+                        </div>
+                        <Users className="h-6 w-6 md:h-8 md:w-8 text-gray-500" />
+                      </div>
+                    </div>
+
+                    <div className="bg-[#0A0E27]/60 backdrop-blur-sm border border-[#334155]/40 rounded-2xl p-3 md:p-4 shadow-md shadow-[#0A0E27]/30">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-xs md:text-sm font-medium text-gray-400">Avg Occupancy</p>
+                          <p className="text-lg md:text-2xl font-bold text-white">{report.summary.averageOccupancy}%</p>
+                        </div>
+                        <Eye className="h-6 w-6 md:h-8 md:w-8 text-gray-500" />
+                      </div>
+                    </div>
+
+                    <div className="bg-[#0A0E27]/60 backdrop-blur-sm border border-[#334155]/40 rounded-2xl p-3 md:p-4 shadow-md shadow-[#0A0E27]/30">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-xs md:text-sm font-medium text-gray-400">Peak Occupancy</p>
+                          <p className="text-lg md:text-2xl font-bold text-white">{report.summary.peakOccupancy}%</p>
+                        </div>
+                        <TrendingUp className="h-6 w-6 md:h-8 md:w-8 text-gray-500" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 pt-4 border-t border-[#334155]">
+                    <div className="flex items-center justify-between text-sm text-gray-400">
+                      <span>Generated on {new Date(report.created_at).toLocaleString()}</span>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="flex items-center bg-[#1E293B] border-[#334155] text-white hover:bg-[#334155] rounded-xl"
+                        onClick={() => handleDownload(report.id, report.title)}
+                      >
+                        <Download className="mr-2 h-3 w-3" />
+                        Download
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          })
+        )}
       </div>
     </div>
   )

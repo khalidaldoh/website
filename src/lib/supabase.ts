@@ -5,8 +5,9 @@ import { createClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
 
 // Server-side Supabase client (for API routes and server components)
-export const createServerSupabaseClient = () =>
-  createServerComponentClient<Database>({ cookies });
+export const createServerSupabaseClient = () => {
+  return createServerComponentClient<Database>({ cookies });
+};
 
 // Admin client for privileged operations
 export const supabaseAdmin = createClient<Database>(

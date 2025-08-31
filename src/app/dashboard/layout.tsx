@@ -9,12 +9,12 @@ export default async function DashboardLayout({
 }) {
   await requireAuth()
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#18181b] via-[#312e81] to-[#18181b]">
-      <div className="flex">
+    <div className="min-h-screen bg-[#0A0E27] w-full">
+      <div className="flex flex-col lg:flex-row">
         <Sidebar />
-        <div className="flex-1 flex flex-col min-h-screen">
+        <div className="flex-1 flex flex-col min-h-screen w-full lg:w-auto">
           <Header />
-          <main className="flex-1 p-6 text-gray-200">
+          <main className="flex-1 p-2 sm:p-4 md:p-6 text-gray-200 w-full">
             {children}
           </main>
         </div>

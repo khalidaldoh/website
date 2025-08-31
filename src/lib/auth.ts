@@ -42,7 +42,7 @@ export async function getUserProfile(): Promise<UserProfile | null> {
     return null
   }
   
-  return profile
+  return profile as UserProfile
 }
 
 export async function requireAuth(): Promise<UserProfile> {

@@ -43,17 +43,33 @@ export interface DashboardData {
   }
 }
 
-// AI Assistant Types
+// Chat System Types
 export interface ChatMessage {
   id: string
   role: "user" | "assistant"
   content: string
   timestamp: Date
+  metadata?: Record<string, any>
+}
+
+export interface ChatSession {
+  id: string
+  title: string
+  created_at: string
+  updated_at: string
 }
 
 export interface ChatResponse {
-  message: string
+  response: string
+  session_id: string
   sources?: string[]
+  system_used?: string
+  fallback_reason?: string
+}
+
+export interface ChatRequest {
+  message: string
+  session_id?: string
 }
 
 // RAG System Types
