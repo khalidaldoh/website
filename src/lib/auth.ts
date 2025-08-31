@@ -14,7 +14,7 @@ export interface UserProfile {
 }
 
 export async function getUser(): Promise<User | null> {
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
   const { data: { user }, error } = await supabase.auth.getUser()
   
   if (error || !user) {
@@ -25,7 +25,7 @@ export async function getUser(): Promise<User | null> {
 }
 
 export async function getUserProfile(): Promise<UserProfile | null> {
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
   const { data: { user }, error: authError } = await supabase.auth.getUser()
   
   if (authError || !user) {
@@ -67,7 +67,7 @@ export async function requireAdmin(): Promise<UserProfile> {
 
 // Sign out helper
 export async function signOut() {
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
   await supabase.auth.signOut()
   redirect('/auth/signin')
 }

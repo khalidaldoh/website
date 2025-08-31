@@ -15,7 +15,8 @@ import {
   Clock,
   MoreHorizontal,
   Filter,
-  Plus
+  Plus,
+  AlertCircle
 } from 'lucide-react'
 import {
   DropdownMenu,
@@ -168,14 +169,20 @@ export default function ReportsPage() {
         <div className="flex items-center gap-3">
           {/* Bootcamp Filter */}
           <Select value={selectedBootcamp} onValueChange={setSelectedBootcamp}>
-            <SelectTrigger className="w-[200px] bg-[#1E293B] border-[#334155] text-white rounded-2xl">
+            <SelectTrigger className="w-[200px] bg-[#1a1a2e] border-[#2a3f5f] text-white rounded-xl h-12 hover:bg-[#1e2a47] focus:border-[#4338CA] focus:ring-1 focus:ring-[#4338CA]">
               <Filter className="mr-2 h-4 w-4" />
               <SelectValue placeholder="Filter by bootcamp" />
             </SelectTrigger>
-            <SelectContent className="bg-[#1E293B] border-[#334155] rounded-2xl">
-              <SelectItem value="all" className="text-gray-300 hover:bg-[#334155] rounded-xl">All Bootcamps</SelectItem>
+            <SelectContent className="bg-[#1a1a2e] border-[#2a3f5f] rounded-xl shadow-2xl">
+              <SelectItem value="all" className="text-white hover:bg-[#4338CA]/20 focus:bg-[#4338CA]/20 rounded-lg mx-1 my-1 cursor-pointer">
+                All Bootcamps
+              </SelectItem>
               {bootcamps.filter(bootcamp => bootcamp.bootcamp_id != null).map((bootcamp) => (
-                <SelectItem key={bootcamp.bootcamp_id || `bootcamp-${bootcamp.bootcamp_name}`} value={bootcamp.bootcamp_id.toString()} className="text-gray-300 hover:bg-[#334155] rounded-xl">
+                <SelectItem 
+                  key={bootcamp.bootcamp_id || `bootcamp-${bootcamp.bootcamp_name}`} 
+                  value={bootcamp.bootcamp_id.toString()} 
+                  className="text-white hover:bg-[#4338CA]/20 focus:bg-[#4338CA]/20 rounded-lg mx-1 my-1 cursor-pointer"
+                >
                   {bootcamp.bootcamp_name}
                 </SelectItem>
               ))}
@@ -190,24 +197,28 @@ export default function ReportsPage() {
                 Generate Report
               </Button>
             </DialogTrigger>
-            <DialogContent className="bg-[#1E293B] border-[#334155] rounded-2xl text-white">
+            <DialogContent className="bg-[#1a1a2e] border-[#16213e] rounded-2xl text-white max-w-md w-full mx-4">
               <DialogHeader>
-                <DialogTitle>Generate New Report</DialogTitle>
-                <DialogDescription className="text-gray-400">
+                <DialogTitle className="text-white text-xl font-semibold">Generate New Report</DialogTitle>
+                <DialogDescription className="text-gray-300">
                   Create a new report for specific dates and bootcamps
                 </DialogDescription>
               </DialogHeader>
               
-              <div className="space-y-4 pt-4">
+              <div className="space-y-6 pt-4">
                 {/* Report Type */}
-                <div className="space-y-2">
+                <div className="space-y-3">
                   <Label className="text-sm font-medium text-white">Report Type</Label>
-                  <div className="flex gap-4">
+                  <div className="flex gap-3">
                     <Button
                       type="button"
                       variant={!isDateRange ? "default" : "outline"}
                       onClick={() => setIsDateRange(false)}
-                      className="rounded-2xl"
+                      className={`rounded-xl px-6 py-2 text-sm font-medium transition-all border-2 ${
+                        !isDateRange 
+                          ? 'bg-transparent border-white text-white hover:bg-[#4338CA] hover:border-[#4338CA]' 
+                          : 'bg-transparent border-gray-400 text-gray-400 hover:bg-gray-400/10 hover:border-gray-300 hover:text-gray-300'
+                      }`}
                     >
                       Daily Report
                     </Button>
@@ -215,7 +226,11 @@ export default function ReportsPage() {
                       type="button"
                       variant={isDateRange ? "default" : "outline"}
                       onClick={() => setIsDateRange(true)}
-                      className="rounded-2xl"
+                      className={`rounded-xl px-6 py-2 text-sm font-medium transition-all border-2 ${
+                        isDateRange 
+                          ? 'bg-transparent border-white text-white hover:bg-[#4338CA] hover:border-[#4338CA]' 
+                          : 'bg-transparent border-gray-400 text-gray-400 hover:bg-gray-400/10 hover:border-gray-300 hover:text-gray-300'
+                      }`}
                     >
                       Date Range
                     </Button>
@@ -224,7 +239,7 @@ export default function ReportsPage() {
 
                 {/* Date Selection */}
                 {!isDateRange ? (
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <Label htmlFor="reportDate" className="text-sm font-medium text-white">
                       Report Date
                     </Label>
@@ -233,12 +248,12 @@ export default function ReportsPage() {
                       type="date"
                       value={reportDate}
                       onChange={(e) => setReportDate(e.target.value)}
-                      className="bg-[#0A0E27] border-[#334155] text-white rounded-2xl"
+                      className="bg-[#16213e] border-[#2a3f5f] text-white rounded-xl h-12 px-4 text-base focus:border-[#4338CA] focus:ring-1 focus:ring-[#4338CA]"
                     />
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                       <Label htmlFor="startDate" className="text-sm font-medium text-white">
                         Start Date
                       </Label>
@@ -247,10 +262,10 @@ export default function ReportsPage() {
                         type="date"
                         value={startDate}
                         onChange={(e) => setStartDate(e.target.value)}
-                        className="bg-[#0A0E27] border-[#334155] text-white rounded-2xl"
+                        className="bg-[#16213e] border-[#2a3f5f] text-white rounded-xl h-12 px-4 text-base focus:border-[#4338CA] focus:ring-1 focus:ring-[#4338CA]"
                       />
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                       <Label htmlFor="endDate" className="text-sm font-medium text-white">
                         End Date
                       </Label>
@@ -259,23 +274,29 @@ export default function ReportsPage() {
                         type="date"
                         value={endDate}
                         onChange={(e) => setEndDate(e.target.value)}
-                        className="bg-[#0A0E27] border-[#334155] text-white rounded-2xl"
+                        className="bg-[#16213e] border-[#2a3f5f] text-white rounded-xl h-12 px-4 text-base focus:border-[#4338CA] focus:ring-1 focus:ring-[#4338CA]"
                       />
                     </div>
                   </div>
                 )}
 
                 {/* Bootcamp Selection */}
-                <div className="space-y-2">
+                <div className="space-y-3">
                   <Label className="text-sm font-medium text-white">Bootcamp (Optional)</Label>
                   <Select value={reportBootcamp} onValueChange={setReportBootcamp}>
-                    <SelectTrigger className="bg-[#0A0E27] border-[#334155] text-white rounded-2xl">
-                      <SelectValue placeholder="Select bootcamp" />
+                    <SelectTrigger className="bg-[#16213e] border-[#2a3f5f] text-white rounded-xl h-12 px-4 text-base focus:border-[#4338CA] focus:ring-1 focus:ring-[#4338CA] hover:bg-[#1e2a47]">
+                      <SelectValue placeholder="Select bootcamp" className="text-white" />
                     </SelectTrigger>
-                    <SelectContent className="bg-[#1E293B] border-[#334155] rounded-2xl">
-                      <SelectItem value="all" className="text-gray-300 hover:bg-[#334155] rounded-xl">All Bootcamps</SelectItem>
+                    <SelectContent className="bg-[#1a1a2e] border-[#2a3f5f] rounded-xl shadow-2xl">
+                      <SelectItem value="all" className="text-white hover:bg-[#4338CA]/20 focus:bg-[#4338CA]/20 rounded-lg mx-1 my-1 cursor-pointer">
+                        All Bootcamps
+                      </SelectItem>
                       {bootcamps.filter(bootcamp => bootcamp.bootcamp_id != null).map((bootcamp) => (
-                        <SelectItem key={bootcamp.bootcamp_id || `bootcamp-${bootcamp.bootcamp_name}`} value={bootcamp.bootcamp_id.toString()} className="text-gray-300 hover:bg-[#334155] rounded-xl">
+                        <SelectItem 
+                          key={bootcamp.bootcamp_id || `bootcamp-${bootcamp.bootcamp_name}`} 
+                          value={bootcamp.bootcamp_id.toString()} 
+                          className="text-white hover:bg-[#4338CA]/20 focus:bg-[#4338CA]/20 rounded-lg mx-1 my-1 cursor-pointer"
+                        >
                           {bootcamp.bootcamp_name}
                         </SelectItem>
                       ))}
@@ -284,12 +305,12 @@ export default function ReportsPage() {
                 </div>
 
                 {/* Generate Button */}
-                <div className="flex justify-end gap-3 pt-4">
+                <div className="flex justify-end gap-3 pt-6">
                   <Button
                     type="button"
                     variant="outline"
                     onClick={() => setIsGenerateDialogOpen(false)}
-                    className="rounded-2xl"
+                    className="rounded-xl px-6 py-2 bg-transparent border-2 border-gray-500 text-gray-300 hover:bg-gray-500/10 hover:text-white"
                   >
                     Cancel
                   </Button>
@@ -297,7 +318,7 @@ export default function ReportsPage() {
                     type="button"
                     onClick={handleGenerateReport}
                     disabled={generating || (!reportDate && (!startDate || !endDate))}
-                    className="bg-[#4338CA] hover:bg-[#3730A3] rounded-2xl"
+                    className="bg-[#4338CA] hover:bg-[#3730A3] text-white rounded-xl px-6 py-2 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {generating ? 'Generating...' : 'Generate Report'}
                   </Button>
@@ -361,13 +382,13 @@ export default function ReportsPage() {
                       </Badge>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white rounded-xl">
+                          <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white rounded-xl hover:bg-[#4338CA]/20">
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="bg-[#1E293B] border-[#334155] rounded-2xl">
+                        <DropdownMenuContent align="end" className="bg-[#1a1a2e] border-[#2a3f5f] rounded-xl shadow-2xl">
                           <DropdownMenuItem 
-                            className="text-gray-300 hover:text-white hover:bg-[#334155] rounded-xl"
+                            className="text-white hover:text-white hover:bg-[#4338CA]/20 rounded-lg mx-1 my-1 cursor-pointer"
                             onClick={() => handleDownload(report.id, report.title)}
                           >
                             <Download className="mr-2 h-4 w-4" />
